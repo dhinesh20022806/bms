@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225" viewBox="0 0 400 225">
+  <rect width="400" height="225" fill="#1e293b"/>
+  <rect x="160" y="72" width="80" height="60" rx="4" fill="none" stroke="#475569" stroke-width="2"/>
+  <circle cx="178" cy="90" r="6" fill="#475569"/>
+  <polyline points="162,126 185,102 210,126 225,114 238,126" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
+  <text x="200" y="160" text-anchor="middle" fill="#475569" font-family="system-ui,sans-serif" font-size="13">No thumbnail</text>
+</svg>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMS - Blogging Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body { flex-direction: column; align-items: stretch; }
+        .nav { width: 100%; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; position: fixed; top: 0; left: 0; background: #0f172a; z-index: 100; }
+        .nav + * { margin-top: 60px; }
+        .nav .brand { font-size: 22px; font-weight: 800; background: linear-gradient(135deg, #6366f1, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .nav-links a { color: #94a3b8; text-decoration: none; margin-left: 20px; font-size: 14px; font-weight: 500; }
+        .nav-links a:hover { color: #f8fafc; }
+        .nav-links .btn-sm { background: #6366f1; color: white; padding: 8px 20px; border-radius: 8px; }
+        .nav-links .btn-sm:hover { background: #4f46e5; color: white; }
+        .hero { text-align: center; padding: 80px 20px; }
+        .hero h1 { font-size: 48px; font-weight: 800; margin-bottom: 16px; color: #f8fafc; }
+        .hero p { font-size: 18px; color: #94a3b8; max-width: 500px; margin: 0 auto; }
+
+        .blogs-section { max-width: 800px; width: 100%; margin: 0 auto; padding: 0 20px 40px; }
+        .blogs-section h2 { font-size: 24px; font-weight: 700; color: #f8fafc; margin-bottom: 24px; }
+        .blog-list { display: flex; flex-direction: column; gap: 16px; }
+        .blog-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; transition: border-color 0.2s; }
+        .blog-card:hover { border-color: #6366f1; }
+        .blog-card { cursor: pointer; display: flex; gap: 20px; align-items: flex-start; }
+        .blog-card .thumbnail { width: 160px; min-width: 160px; height: 100px; object-fit: cover; border-radius: 8px; background: #0f172a; }
+        .blog-card .blog-info { flex: 1; min-width: 0; }
+        .blog-card h3 { font-size: 20px; font-weight: 600; color: #f8fafc; margin-bottom: 8px; }
+        .blog-card .meta { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+        .blog-card .preview { font-size: 14px; color: #94a3b8; line-height: 1.6; }
+        .empty-state { text-align: center; padding: 40px; color: #64748b; }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <span class="brand">BMS</span>
+        <div class="nav-links" id="navLinks">
+            <a href="/login.html" class="btn-sm">Sign In</a>
+        </div>
+    </nav>
+    <div class="hero">
+        <h1>Share Your Stories</h1>
+        <p>A minimal blogging platform for writers who value simplicity.</p>
+    </div>
+
+    <div class="blogs-section">
+        <h2>Recent Posts</h2>
+        <div id="blogList" class="blog-list">
+            <p class="empty-state">Loading...</p>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (token) {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.innerHTML = '<a href="/blogs.html" class="btn-sm">My Blogs</a> <a href="/profile.html" style="color:#94a3b8;text-decoration:none;margin-left:12px;font-size:14px">My Profile</a> <a href="#" id="logoutBtn" style="color:#94a3b8;text-decoration:none;margin-left:12px;font-size:14px">Logout</a>';
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('token');
+                location.reload();
+            });
+        }
+
+        function getPreviewText(content) {
+            let text = '';
+            try {
+                const data = JSON.parse(content);
+                if (data.blocks) {
+                    const textBlocks = data.blocks.filter(b => b.type === 'paragraph' || b.type === 'header');
+                    text = textBlocks.map(b => b.data.text).join(' ').replace(/<[^>]*>/g, '');
+                }
+            } catch {
+                text = content;
+            }
+            // Limit to first 100 words
+            const words = text.split(/\s+/).slice(0, 100);
+            const truncated = words.join(' ');
+            return escapeHtml(truncated.length < text.length ? truncated + '...' : truncated);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateStr) {
+            return new Date(dateStr).toLocaleDateString('en-US', {
+                year: 'numeric', month: 'short', day: 'numeric'
+            });
+        }
+
+        async function loadBlogs() {
+            const blogList = document.getElementById('blogList');
+            try {
+                const res = await fetch('/api/blogs/all');
+                const blogs = await res.json();
+
+                if (blogs.length === 0) {
+                    blogList.innerHTML = '<p class="empty-state">No posts yet. Be the first to write!</p>';
+                    return;
+                }
+
+                blogList.innerHTML = blogs.map(blog => `
+                    <div class="blog-card" onclick="window.location.href='/blog.html?slug=${encodeURIComponent(blog.slug)}'">
+                        <img class="thumbnail" src="${escapeHtml(blog.thumbnailUrl)}" alt="" onerror="this.src='/images/default-thumbnail.svg'">
+                        <div class="blog-info">
+                            <h3>${escapeHtml(blog.title)}</h3>
+                            <div class="meta">${escapeHtml(blog.authorName)} &middot; ${formatDate(blog.createdAt)}</div>
+                            <div class="preview">${getPreviewText(blog.content)}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch {
+                blogList.innerHTML = '<p class="empty-state">Failed to load posts.</p>';
+            }
+        }
+
+        loadBlogs();
+    </script>
+</body>
+</html>

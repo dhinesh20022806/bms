@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Blogs - BMS</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+      body {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .nav {
+        width: 100%;
+        padding: 16px 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #334155;
+        position: fixed;
+        top: 0;
+        left: 0;
+        background: #0f172a;
+        z-index: 100;
+      }
+      .nav + * {
+        margin-top: 100px;
+      }
+      .nav .brand {
+        font-size: 22px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #6366f1, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .nav-links a {
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .nav-links a:hover {
+        color: #f8fafc;
+      }
+
+      .container {
+        max-width: 800px;
+        width: 100%;
+        margin: 50px auto;
+        padding: 32px 20px;
+        flex: 1;
+      }
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+      }
+      .page-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+      .btn-create {
+        background: #6366f1;
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.2s;
+      }
+      .btn-create:hover {
+        background: #4f46e5;
+      }
+
+      .blog-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .blog-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 24px;
+        transition: border-color 0.2s;
+      }
+      .blog-card:hover {
+        border-color: #6366f1;
+      }
+      .blog-card h2 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #f8fafc;
+        margin-bottom: 8px;
+      }
+      .blog-card .meta {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 12px;
+      }
+      .blog-card .preview {
+        font-size: 14px;
+        color: #94a3b8;
+        line-height: 1.6;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .blog-card .actions {
+        margin-top: 16px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .btn-delete {
+        background: none;
+        border: 1px solid #ef4444;
+        color: #ef4444;
+        padding: 6px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .btn-delete:hover {
+        background: rgba(239, 68, 68, 0.15);
+      }
+      .btn-edit {
+        background: none;
+        border: 1px solid #6366f1;
+        color: #818cf8;
+        padding: 6px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .btn-edit:hover {
+        background: rgba(99, 102, 241, 0.15);
+      }
+
+      .badge {
+        font-size: 11px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .badge-published {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ade80;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+      }
+      .badge-draft {
+        background: rgba(250, 204, 21, 0.15);
+        color: #fde047;
+        border: 1px solid rgba(250, 204, 21, 0.3);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #64748b;
+      }
+      .empty-state h2 {
+        font-size: 22px;
+        color: #94a3b8;
+        margin-bottom: 8px;
+      }
+      .empty-state p {
+        margin-bottom: 24px;
+      }
+
+      /* Editor page */
+      .editor-page {
+        display: none;
+      }
+      .editor-page.active {
+        display: block;
+      }
+      .list-page.active {
+        display: block;
+      }
+      .list-page {
+        display: block;
+      }
+
+      .editor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+      .editor-header h1 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+      .editor-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .btn-back {
+        background: none;
+        border: 1px solid #475569;
+        color: #94a3b8;
+        padding: 8px 20px;
+        border-radius: 10px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .btn-back:hover {
+        border-color: #94a3b8;
+        color: #f8fafc;
+      }
+
+      .editor-form .form-group {
+        margin-bottom: 20px;
+      }
+      .editor-form .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: #cbd5e1;
+        margin-bottom: 6px;
+      }
+      .editor-form .form-group input {
+        width: 100%;
+        padding: 12px 16px;
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        color: #f8fafc;
+        font-size: 15px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .editor-form .form-group input:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      }
+      .slug-preview {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 4px;
+      }
+
+      .toggle-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .toggle {
+        position: relative;
+        width: 48px;
+        height: 26px;
+        cursor: pointer;
+      }
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .toggle .slider {
+        position: absolute;
+        inset: 0;
+        background: #334155;
+        border-radius: 26px;
+        transition: background 0.3s;
+      }
+      .toggle .slider::before {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        left: 3px;
+        bottom: 3px;
+        background: #94a3b8;
+        border-radius: 50%;
+        transition:
+          transform 0.3s,
+          background 0.3s;
+      }
+      .toggle input:checked + .slider {
+        background: #6366f1;
+      }
+      .toggle input:checked + .slider::before {
+        transform: translateX(22px);
+        background: white;
+      }
+      .toggle-label {
+        font-size: 14px;
+        color: #94a3b8;
+        font-weight: 500;
+      }
+
+      #editorjs {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 20px;
+        min-height: 300px;
+        color: #f8fafc;
+        cursor: text;
+      }
+      #editorjs .codex-editor {
+        min-height: 250px;
+      }
+      #editorjs .ce-paragraph[data-placeholder]:empty::before {
+        color: #475569;
+      }
+      /* Editor.js dark theme overrides */
+      .ce-block__content,
+      .ce-toolbar__content {
+        max-width: 100%;
+      }
+      .codex-editor__redactor {
+        padding-bottom: 100px !important;
+      }
+      .ce-paragraph {
+        color: #e2e8f0;
+        line-height: 1.7;
+      }
+      .ce-header {
+        color: #f8fafc;
+      }
+      .ce-block--selected .ce-block__content {
+        background: rgba(99, 102, 241, 0.1);
+      }
+      .ce-toolbar__plus,
+      .ce-toolbar__settings-btn {
+        color: #94a3b8;
+        background: #1e293b;
+        border: 1px solid #334155;
+      }
+      .ce-toolbar__plus:hover,
+      .ce-toolbar__settings-btn:hover {
+        background: #334155;
+      }
+      .ce-inline-toolbar {
+        background: #1e293b;
+        border: 1px solid #334155;
+      }
+      .ce-inline-toolbar__buttons .ce-inline-tool {
+        color: #94a3b8;
+      }
+      .ce-inline-toolbar__buttons .ce-inline-tool:hover {
+        background: #334155;
+      }
+      .ce-conversion-toolbar {
+        background: #1e293b;
+        border: 1px solid #334155;
+      }
+      .ce-conversion-tool:hover {
+        background: #334155;
+      }
+      .ce-conversion-tool__icon {
+        background: #0f172a;
+      }
+      /* Editor.js popover / slash menu dark theme */
+      .ce-popover,
+      .ce-popover--opened,
+      .ce-popover__container,
+      [class*="ce-popover"] {
+        background: #0f172a !important;
+        background-color: #0f172a !important;
+        color: #e2e8f0 !important;
+        border-color: #6366f1 !important;
+      }
+      .ce-popover,
+      .ce-popover--opened {
+        border: 1px solid #6366f1 !important;
+        border-radius: 12px !important;
+        box-shadow:
+          0 12px 32px rgba(0, 0, 0, 0.6),
+          0 0 0 1px rgba(99, 102, 241, 0.2) !important;
+        overflow: hidden !important;
+      }
+      .ce-popover-item,
+      .ce-popover-item--default {
+        color: #e2e8f0 !important;
+        background: transparent !important;
+        border-radius: 8px !important;
+        margin: 2px 6px !important;
+        padding: 8px 10px !important;
+        transition: background 0.15s ease !important;
+      }
+      .ce-popover-item:hover,
+      .ce-popover-item--default:hover,
+      .ce-popover-item--focused {
+        background: rgba(99, 102, 241, 0.15) !important;
+      }
+      .ce-popover-item__icon,
+      .ce-popover-item--default .ce-popover-item__icon {
+        background: #1e293b !important;
+        color: #818cf8 !important;
+        border: 1px solid #334155 !important;
+        border-radius: 8px !important;
+      }
+      .ce-popover-item__icon svg,
+      .ce-popover-item__icon svg path {
+        color: #818cf8 !important;
+        fill: currentColor !important;
+      }
+      .ce-popover-item:hover .ce-popover-item__icon {
+        border-color: #6366f1 !important;
+        color: #a5b4fc !important;
+      }
+      .ce-popover-item__title {
+        color: #e2e8f0 !important;
+        font-weight: 500 !important;
+      }
+      .ce-popover-item__secondary-title {
+        color: #94a3b8 !important;
+      }
+      .ce-popover__search,
+      .ce-popover-header {
+        background: #1e293b !important;
+        border: 1px solid #334155 !important;
+        border-radius: 8px !important;
+        margin: 8px !important;
+      }
+      .ce-popover__search input,
+      .ce-popover-header__input,
+      .cdx-search-field__input {
+        background: transparent !important;
+        color: #e2e8f0 !important;
+        border: none !important;
+      }
+      .ce-popover__search input::placeholder,
+      .ce-popover-header__input::placeholder,
+      .cdx-search-field__input::placeholder {
+        color: #64748b !important;
+      }
+      .cdx-search-field {
+        background: #1e293b !important;
+        border: 1px solid #334155 !important;
+        border-radius: 8px !important;
+      }
+      .cdx-search-field:focus-within {
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2) !important;
+      }
+      .cdx-search-field__icon svg {
+        color: #6366f1 !important;
+      }
+      .ce-popover__nothing-found-message {
+        color: #64748b !important;
+      }
+      .ce-popover__items {
+        scrollbar-color: #334155 transparent;
+        padding: 4px 0 !important;
+        background: #0f172a !important;
+      }
+      .ce-popover-item-separator {
+        border-color: #1e293b !important;
+      }
+      .ce-popover-item-separator__line {
+        background: #1e293b !important;
+      }
+      .ce-popover-header__search-icon svg {
+        color: #6366f1 !important;
+      }
+      .image-tool__caption {
+        color: #94a3b8;
+        background: #0f172a;
+        border: 1px solid #334155;
+      }
+      .image-tool--withBorder .image-tool__image {
+        border-color: #334155;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #64748b;
+      }
+      .thumb-tab {
+        padding: 6px 16px;
+        border: 1px solid #334155;
+        background: transparent;
+        color: #94a3b8;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+      }
+      .thumb-tab.active {
+        background: #6366f1;
+        color: white;
+        border-color: #6366f1;
+      }
+      .btn-secondary {
+        background: #334155;
+        color: #e2e8f0;
+        border: 1px solid #475569;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9rem;
+      }
+      .btn-secondary:hover {
+        background: #475569;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <a href="/" class="brand" style="text-decoration: none">BMS</a>
+      <div class="nav-links">
+        <a href="/profile.html">My Profile</a>
+        <a href="#" id="logoutBtn">Logout</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div id="alert" class="alert"></div>
+
+      <!-- Blog List Page -->
+      <div id="listPage" class="list-page">
+        <div class="page-header">
+          <h1>My Blogs</h1>
+          <button class="btn-create" id="newBlogBtn">+ New Blog</button>
+        </div>
+        <div id="loading" class="loading">Loading your blogs...</div>
+        <div id="blogList" class="blog-list" style="display: none"></div>
+        <div id="emptyState" class="empty-state" style="display: none">
+          <h2>No blogs yet</h2>
+          <p>Create your first blog post to get started.</p>
+          <button class="btn-create" onclick="showEditor()">
+            + Create Your First Blog
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor Page -->
+      <div id="editorPage" class="editor-page">
+        <div class="editor-header">
+          <h1 id="editorTitle">Create New Blog</h1>
+          <div class="editor-actions">
+            <button class="btn-back" onclick="showList()">Back</button>
+            <button class="btn-create" id="saveBtn">Save Draft</button>
+          </div>
+        </div>
+        <div class="editor-form">
+          <div class="form-group">
+            <label for="blogTitle">Title</label>
+            <input
+              type="text"
+              id="blogTitle"
+              placeholder="Enter blog title"
+              required
+              maxlength="200"
+            />
+          </div>
+          <div class="form-group">
+            <label for="blogSlug">Slug</label>
+            <input
+              type="text"
+              id="blogSlug"
+              placeholder="custom-url-slug (auto-generated if empty)"
+              maxlength="250"
+            />
+            <div class="slug-preview" id="slugPreview"></div>
+          </div>
+          <div class="form-group">
+            <label>Thumbnail (optional)</label>
+            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+              <button type="button" id="thumbTabUpload" class="thumb-tab active" onclick="switchThumbTab('upload')">Upload Image</button>
+              <button type="button" id="thumbTabUrl" class="thumb-tab" onclick="switchThumbTab('url')">Paste URL</button>
+            </div>
+            <div id="thumbUploadSection">
+              <input
+                type="file"
+                id="blogThumbnailFile"
+                accept="image/jpeg,image/png,image/gif,image/webp"
+                style="display: none;"
+              />
+              <button type="button" id="thumbUploadBtn" class="btn btn-secondary" onclick="document.getElementById('blogThumbnailFile').click()" style="width: 100%;">
+                Choose Image
+              </button>
+              <div id="thumbUploadStatus" style="margin-top: 4px; font-size: 0.85rem; color: #94a3b8;"></div>
+            </div>
+            <div id="thumbUrlSection" style="display: none;">
+              <input
+                type="text"
+                id="blogThumbnail"
+                placeholder="Image URL for thumbnail"
+              />
+            </div>
+            <div id="thumbnailPreview" style="margin-top: 8px; display: none">
+              <div style="position: relative; display: inline-block;">
+                <img
+                  id="thumbnailImg"
+                  style="
+                    max-width: 200px;
+                    max-height: 120px;
+                    border-radius: 8px;
+                    border: 1px solid #334155;
+                  "
+                  alt="Thumbnail preview"
+                />
+                <button type="button" onclick="clearThumbnail()" style="position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 14px; line-height: 1;">&times;</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="toggle-group">
+              <label class="toggle">
+                <input type="checkbox" id="publishToggle" />
+                <span class="slider"></span>
+              </label>
+              <span class="toggle-label" id="publishLabel">Draft</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Content</label>
+            <div id="editorjs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@2.31.5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/header@2.8.8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/list@2.0.9"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/image@2.10.3"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/quote@2.7.6"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/code@2.9.4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/delimiter@1.4.2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/inline-code@1.5.2"></script>
+
+    <script>
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/login.html";
+      }
+
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      };
+
+      const alertEl = document.getElementById("alert");
+      const blogList = document.getElementById("blogList");
+      const emptyState = document.getElementById("emptyState");
+      const loadingEl = document.getElementById("loading");
+      const listPage = document.getElementById("listPage");
+      const editorPage = document.getElementById("editorPage");
+      const publishToggle = document.getElementById("publishToggle");
+      const publishLabel = document.getElementById("publishLabel");
+      const saveBtn = document.getElementById("saveBtn");
+
+      let editor = null;
+      let editingBlogId = null;
+      let currentThumbnailUrl = "";
+      const thumbnailInput = document.getElementById("blogThumbnail");
+      const thumbnailFileInput = document.getElementById("blogThumbnailFile");
+      const thumbnailPreview = document.getElementById("thumbnailPreview");
+      const thumbnailImg = document.getElementById("thumbnailImg");
+      const thumbUploadStatus = document.getElementById("thumbUploadStatus");
+
+      function switchThumbTab(tab) {
+        document.getElementById("thumbTabUpload").classList.toggle("active", tab === "upload");
+        document.getElementById("thumbTabUrl").classList.toggle("active", tab === "url");
+        document.getElementById("thumbUploadSection").style.display = tab === "upload" ? "block" : "none";
+        document.getElementById("thumbUrlSection").style.display = tab === "url" ? "block" : "none";
+      }
+
+      function setThumbnail(url) {
+        currentThumbnailUrl = url;
+        thumbnailInput.value = url;
+        thumbnailImg.src = url;
+        thumbnailPreview.style.display = "block";
+      }
+
+      function clearThumbnail() {
+        currentThumbnailUrl = "";
+        thumbnailInput.value = "";
+        thumbnailFileInput.value = "";
+        thumbUploadStatus.textContent = "";
+        thumbnailPreview.style.display = "none";
+      }
+
+      thumbnailFileInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+          showAlert("Image must be under 5MB", "error");
+          return;
+        }
+        thumbUploadStatus.textContent = "Uploading...";
+        const formData = new FormData();
+        formData.append("file", file);
+        try {
+          const res = await fetch("/api/blogs/upload-image", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: formData,
+          });
+          if (!res.ok) throw new Error("Upload failed");
+          const data = await res.json();
+          setThumbnail(data.url);
+          thumbUploadStatus.textContent = "Uploaded!";
+        } catch {
+          thumbUploadStatus.textContent = "Upload failed";
+          showAlert("Failed to upload image", "error");
+        }
+      });
+
+      thumbnailInput.addEventListener("input", () => {
+        const url = thumbnailInput.value.trim();
+        if (url) {
+          currentThumbnailUrl = url;
+          thumbnailImg.src = url;
+          thumbnailPreview.style.display = "block";
+        } else {
+          currentThumbnailUrl = "";
+          thumbnailPreview.style.display = "none";
+        }
+      });
+
+      function showAlert(message, type) {
+        alertEl.textContent = message;
+        alertEl.className = `alert alert-${type}`;
+        alertEl.style.display = "block";
+        setTimeout(() => (alertEl.style.display = "none"), 3000);
+      }
+
+      function formatDate(dateStr) {
+        return new Date(dateStr).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function getPreviewText(content) {
+        try {
+          const data = JSON.parse(content);
+          if (data.blocks) {
+            const textBlocks = data.blocks.filter(
+              (b) => b.type === "paragraph" || b.type === "header",
+            );
+            return textBlocks
+              .map((b) => b.data.text)
+              .join(" ")
+              .replace(/<[^>]*>/g, "")
+              .substring(0, 200);
+          }
+        } catch {}
+        return content.substring(0, 200);
+      }
+
+      // Publish toggle
+      publishToggle.addEventListener("change", () => {
+        publishLabel.textContent = publishToggle.checked
+          ? "Published"
+          : "Draft";
+        saveBtn.textContent = publishToggle.checked ? "Publish" : "Save Draft";
+      });
+
+      // Slug auto-generation from title
+      const titleInput = document.getElementById("blogTitle");
+      const slugInput = document.getElementById("blogSlug");
+      const slugPreview = document.getElementById("slugPreview");
+      let slugManuallyEdited = false;
+
+      slugInput.addEventListener("input", () => {
+        slugManuallyEdited = slugInput.value.trim() !== "";
+        updateSlugPreview();
+      });
+
+      titleInput.addEventListener("input", () => {
+        if (!slugManuallyEdited) {
+          slugInput.value = "";
+        }
+        updateSlugPreview();
+      });
+
+      function generateSlug(text) {
+        return text
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+      }
+
+      function updateSlugPreview() {
+        const slug = slugInput.value.trim()
+          ? generateSlug(slugInput.value)
+          : generateSlug(titleInput.value);
+        slugPreview.textContent = slug ? `URL: /blog/${slug}` : "";
+      }
+
+      async function initEditor(data = null) {
+        if (editor) {
+          try {
+            await editor.destroy();
+          } catch {}
+          editor = null;
+        }
+
+        // Clear the holder div to ensure clean state
+        document.getElementById("editorjs").innerHTML = "";
+
+        editor = new EditorJS({
+          holder: "editorjs",
+          placeholder: "Start writing your blog post...",
+          autofocus: true,
+          data: data || { blocks: [] },
+          tools: {
+            header: {
+              class: Header,
+              inlineToolbar: true,
+              config: {
+                placeholder: "Enter a heading",
+                levels: [1, 2, 3, 4],
+                defaultLevel: 2,
+              },
+            },
+            list: {
+              class: EditorjsList,
+              inlineToolbar: true,
+              config: {
+                defaultStyle: "unordered",
+              },
+            },
+            image: {
+              class: ImageTool,
+              config: {
+                endpoints: {
+                  byFile: "/api/blogs/upload-image",
+                },
+                additionalRequestHeaders: {
+                  Authorization: `Bearer ${token}`,
+                },
+              },
+            },
+            quote: {
+              class: Quote,
+              inlineToolbar: true,
+              config: {
+                quotePlaceholder: "Enter a quote",
+                captionPlaceholder: "Quote author",
+              },
+            },
+            code: {
+              class: CodeTool,
+            },
+            delimiter: Delimiter,
+            inlineCode: {
+              class: InlineCode,
+              shortcut: "CMD+SHIFT+M",
+            },
+          },
+          onReady: () => {
+            console.log("Editor.js is ready");
+          },
+        });
+
+        await editor.isReady;
+      }
+
+      async function showEditor(blogId = null) {
+        editingBlogId = blogId;
+        listPage.style.display = "none";
+        editorPage.style.display = "block";
+
+        titleInput.value = "";
+        slugInput.value = "";
+        slugPreview.textContent = "";
+        clearThumbnail();
+        publishToggle.checked = false;
+        publishLabel.textContent = "Draft";
+        saveBtn.textContent = "Save Draft";
+        slugManuallyEdited = false;
+
+        if (blogId) {
+          document.getElementById("editorTitle").textContent = "Edit Blog";
+          await loadBlogForEdit(blogId);
+        } else {
+          document.getElementById("editorTitle").textContent =
+            "Create New Blog";
+          await initEditor();
+        }
+      }
+
+      async function loadBlogForEdit(id) {
+        try {
+          const res = await fetch(`/api/blogs/${id}`, { headers });
+          if (!res.ok) {
+            showAlert("Failed to load blog", "error");
+            showList();
+            return;
+          }
+          const blog = await res.json();
+          titleInput.value = blog.title;
+          slugInput.value = blog.slug;
+          slugManuallyEdited = true;
+          updateSlugPreview();
+          if (
+            blog.thumbnailUrl &&
+            !blog.thumbnailUrl.includes("default-thumbnail")
+          ) {
+            setThumbnail(blog.thumbnailUrl);
+          }
+          publishToggle.checked = blog.isPublished;
+          publishLabel.textContent = blog.isPublished ? "Published" : "Draft";
+          saveBtn.textContent = blog.isPublished ? "Publish" : "Save Draft";
+
+          let editorData = null;
+          try {
+            editorData = JSON.parse(blog.content);
+          } catch {
+            editorData = {
+              blocks: [{ type: "paragraph", data: { text: blog.content } }],
+            };
+          }
+          await initEditor(editorData);
+        } catch {
+          showAlert("Failed to load blog", "error");
+          showList();
+        }
+      }
+
+      async function showList() {
+        editorPage.style.display = "none";
+        listPage.style.display = "block";
+        editingBlogId = null;
+        if (editor) {
+          try {
+            await editor.destroy();
+          } catch {}
+          editor = null;
+        }
+        loadBlogs();
+      }
+
+      async function loadBlogs() {
+        try {
+          const res = await fetch("/api/blogs", { headers });
+          if (res.status === 401) {
+            localStorage.removeItem("token");
+            window.location.href = "/login.html";
+            return;
+          }
+          const blogs = await res.json();
+          loadingEl.style.display = "none";
+
+          if (blogs.length === 0) {
+            emptyState.style.display = "block";
+            blogList.style.display = "none";
+            return;
+          }
+
+          emptyState.style.display = "none";
+          blogList.style.display = "flex";
+          blogList.innerHTML = blogs
+            .map(
+              (blog) => `
+                    <div class="blog-card">
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                            <h2 style="margin:0">${escapeHtml(blog.title)}</h2>
+                            <span class="badge ${blog.isPublished ? "badge-published" : "badge-draft"}">${blog.isPublished ? "Published" : "Draft"}</span>
+                        </div>
+                        <div class="meta">${escapeHtml(blog.slug)} &middot; ${formatDate(blog.createdAt)}</div>
+                        <div class="preview">${escapeHtml(getPreviewText(blog.content))}</div>
+                        <div class="actions">
+                            <button class="btn-edit" onclick="showEditor(${blog.id})">Edit</button>
+                            <button class="btn-delete" onclick="togglePublish(${blog.id}, ${!blog.isPublished})">${blog.isPublished ? "Unpublish" : "Publish"}</button>
+                            <button class="btn-delete" onclick="deleteBlog(${blog.id})">Delete</button>
+                        </div>
+                    </div>
+                `,
+            )
+            .join("");
+        } catch {
+          loadingEl.style.display = "none";
+          showAlert("Failed to load blogs", "error");
+        }
+      }
+
+      // Save blog
+      saveBtn.addEventListener("click", async () => {
+        const title = titleInput.value.trim();
+        if (!title) {
+          showAlert("Title is required", "error");
+          return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+
+        try {
+          const editorData = await editor.save();
+          const body = {
+            title,
+            slug: slugInput.value.trim() || null,
+            content: JSON.stringify(editorData),
+            thumbnailUrl: currentThumbnailUrl || null,
+            isPublished: publishToggle.checked,
+          };
+
+          let res;
+          if (editingBlogId) {
+            res = await fetch(`/api/blogs/${editingBlogId}`, {
+              method: "PUT",
+              headers,
+              body: JSON.stringify(body),
+            });
+          } else {
+            res = await fetch("/api/blogs", {
+              method: "POST",
+              headers,
+              body: JSON.stringify(body),
+            });
+          }
+
+          if (res.ok) {
+            showAlert(
+              editingBlogId ? "Blog updated!" : "Blog created!",
+              "success",
+            );
+            showList();
+          } else {
+            const data = await res.json();
+            showAlert(data.error || "Failed to save blog", "error");
+          }
+        } catch {
+          showAlert("Something went wrong", "error");
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = publishToggle.checked
+            ? "Publish"
+            : "Save Draft";
+        }
+      });
+
+      async function togglePublish(id, publish) {
+        try {
+          const res = await fetch(`/api/blogs/${id}/publish`, {
+            method: "PATCH",
+            headers,
+            body: JSON.stringify({ isPublished: publish }),
+          });
+          if (res.ok) {
+            showAlert(
+              publish ? "Blog published!" : "Blog unpublished",
+              "success",
+            );
+            loadBlogs();
+          } else {
+            showAlert("Failed to update blog", "error");
+          }
+        } catch {
+          showAlert("Something went wrong", "error");
+        }
+      }
+
+      async function deleteBlog(id) {
+        if (!confirm("Are you sure you want to delete this blog?")) return;
+        try {
+          const res = await fetch(`/api/blogs/${id}`, {
+            method: "DELETE",
+            headers,
+          });
+          if (res.ok) {
+            showAlert("Blog deleted", "success");
+            loadBlogs();
+          } else {
+            showAlert("Failed to delete blog", "error");
+          }
+        } catch {
+          showAlert("Something went wrong", "error");
+        }
+      }
+
+      document
+        .getElementById("newBlogBtn")
+        .addEventListener("click", () => showEditor());
+      document.getElementById("logoutBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        localStorage.removeItem("token");
+        window.location.href = "/login.html";
+      });
+
+      loadBlogs();
+    </script>
+  </body>
+</html>

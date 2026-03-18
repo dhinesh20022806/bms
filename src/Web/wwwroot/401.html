@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>401 - Unauthenticated | BMS</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body { flex-direction: column; }
+        .error-card { text-align: center; }
+        .error-card .code { font-size: 120px; font-weight: 800; background: linear-gradient(135deg, #6366f1, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; margin-bottom: 16px; }
+        .error-card h1 { font-size: 28px; font-weight: 700; color: #f8fafc; margin-bottom: 12px; }
+        .error-card p { color: #94a3b8; font-size: 16px; margin-bottom: 32px; max-width: 400px; }
+        .error-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .error-actions a { padding: 12px 24px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; transition: background 0.2s; }
+        .error-actions .btn-primary { background: #6366f1; color: white; border: none; }
+        .error-actions .btn-primary:hover { background: #4f46e5; }
+        .error-actions .btn-secondary { background: transparent; color: #94a3b8; border: 1px solid #334155; }
+        .error-actions .btn-secondary:hover { border-color: #6366f1; color: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div class="error-card">
+        <div class="code">401</div>
+        <h1>Unauthenticated</h1>
+        <p>You need to sign in to access this page. Please log in and try again.</p>
+        <div class="error-actions">
+            <a href="/login.html" class="btn-primary">Sign In</a>
+            <a href="/" class="btn-secondary">Go Home</a>
+        </div>
+    </div>
+</body>
+</html>

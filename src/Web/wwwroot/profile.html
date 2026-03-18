@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - BMS</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="logo"><span>BMS</span></div>
+        <div class="auth-card">
+            <h1>Profile</h1>
+            <p class="subtitle">Manage your account</p>
+
+            <div id="alert" class="alert"></div>
+
+            <form id="profileForm">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" disabled>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Your name" required maxlength="50">
+                </div>
+
+                <button type="submit" class="btn-primary" id="profileBtn">Update Profile</button>
+            </form>
+
+            <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e2e8f0;">
+
+            <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">Change Password</h2>
+
+            <form id="passwordForm">
+                <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" id="currentPassword" name="currentPassword" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" name="newPassword" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmNewPassword">Confirm New Password</label>
+                    <input type="password" id="confirmNewPassword" name="confirmNewPassword" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn-primary" id="passwordBtn">Change Password</button>
+            </form>
+
+            <div class="auth-footer">
+                <a href="/blogs.html">Back to blogs</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login.html';
+
+        const alertEl = document.getElementById('alert');
+        const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+
+        function showAlert(message, type) {
+            alertEl.textContent = message;
+            alertEl.className = `alert alert-${type}`;
+            alertEl.style.display = 'block';
+            setTimeout(() => alertEl.style.display = 'none', 4000);
+        }
+
+        async function loadProfile() {
+            try {
+                const res = await fetch('/profile', { headers });
+                if (res.status === 401) { localStorage.removeItem('token'); window.location.href = '/login.html'; return; }
+                const data = await res.json();
+                document.getElementById('email').value = data.email;
+                document.getElementById('username').value = data.username;
+            } catch {
+                showAlert('Failed to load profile', 'error');
+            }
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('profileBtn');
+            btn.disabled = true; btn.textContent = 'Updating...';
+            try {
+                const res = await fetch('/profile', {
+                    method: 'PUT', headers,
+                    body: JSON.stringify({ username: document.getElementById('username').value })
+                });
+                const data = await res.json();
+                if (res.ok) showAlert('Profile updated', 'success');
+                else showAlert(data.error || 'Update failed', 'error');
+            } catch { showAlert('Something went wrong', 'error'); }
+            finally { btn.disabled = false; btn.textContent = 'Update Profile'; }
+        });
+
+        document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newPw = document.getElementById('newPassword').value;
+            const confirmPw = document.getElementById('confirmNewPassword').value;
+            if (newPw !== confirmPw) { showAlert('New passwords do not match', 'error'); return; }
+
+            const btn = document.getElementById('passwordBtn');
+            btn.disabled = true; btn.textContent = 'Changing...';
+            try {
+                const res = await fetch('/profile/password', {
+                    method: 'PUT', headers,
+                    body: JSON.stringify({
+                        currentPassword: document.getElementById('currentPassword').value,
+                        newPassword: newPw,
+                        confirmNewPassword: confirmPw
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showAlert('Password changed successfully', 'success');
+                    document.getElementById('passwordForm').reset();
+                } else showAlert(data.error || 'Failed to change password', 'error');
+            } catch { showAlert('Something went wrong', 'error'); }
+            finally { btn.disabled = false; btn.textContent = 'Change Password'; }
+        });
+
+        loadProfile();
+    </script>
+</body>
+</html>
